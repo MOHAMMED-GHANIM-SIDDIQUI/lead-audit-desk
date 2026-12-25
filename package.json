@@ -1,0 +1,10 @@
+{
+  "name": "lead-audit-desk",
+  "version": "1.0.0",
+  "description": "Checks 60,000 leads against three simple rules, in the browser, without uploading them",
+  "type": "module",
+  "exports": { "./csv": "./src/csv.js", "./audit": "./src/audit.js" },
+  "scripts": { "test": "node --test", "demo": "node src/demo.js" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
