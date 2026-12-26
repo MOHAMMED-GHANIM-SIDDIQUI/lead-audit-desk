@@ -17,14 +17,14 @@ const INK = () => (dark.matches
   : { good: "#1c2ba8", late: "#c4501c", bad: "#ffb800", wait: "#3a4fd0", fix: "#6a72a8", quiet: "#7fcfa3" });
 
 const VIEWS = {
-  all: { label: "All leads", say: () => `${num(report.counts.call[2])} of them were never called. They are the bright ones. Pick a rule to pull them out.` },
+  all: { label: "All leads", say: () => `${num(report.counts.call[2])} of them were never called (shown in yellow). Select a rule to group them.` },
   call: { label: "Called in time?", names: CALL, inks: ["good", "late", "bad", "wait", "fix"], tints: ["green", "bronze", "clear", "blue", "grey"],
-    say: () => `${num(report.counts.call[2])} people asked and nobody called. That is 1 in ${Math.round(table.n / Math.max(report.counts.call[2], 1))}.` },
+    say: () => `${num(report.counts.call[2])} leads were never called. That is 1 in ${Math.round(table.n / Math.max(report.counts.call[2], 1))}.` },
   entry: { label: "Entered the same day?", names: ENTRY, inks: ["good", "late", "bad", "fix"], tints: ["green", "bronze", "clear", "grey"], needs: () => table.entry,
-    say: () => `${num(report.counts.entry[1] + report.counts.entry[2])} leads sat in a notebook or a chat overnight, or longer.` },
-  reason: { label: "Lost with a reason?", names: REASON, order: [1, 0, 2], inks: ["good", "bad", "quiet"], tints: ["green", "clear", "frost"], needs: () => table.reasons,
-    say: () => { const [a, b] = report.counts.reason; return a + b ? `${num(b)} leads were lost and nobody wrote down why. That is ${Math.round((100 * b) / (a + b))}% of all lost leads.` : "No lead is marked as lost."; } },
-  team: { label: "By team", say: () => { const [name, share] = worstTeam(); return `${name} leaves the most people without a call: ${Math.round(share * 100)}% of its leads.`; } },
+    say: () => `${num(report.counts.entry[1] + report.counts.entry[2])} leads were entered a day or more after they arrived.` },
+  reason: { label: "Reason recorded?", names: REASON, order: [1, 0, 2], inks: ["good", "bad", "quiet"], tints: ["green", "clear", "frost"], needs: () => table.reasons,
+    say: () => { const [a, b] = report.counts.reason; return a + b ? `${num(b)} lost leads have no reason recorded. That is ${Math.round((100 * b) / (a + b))}% of all lost leads.` : "No lead is marked as lost."; } },
+  team: { label: "By team", say: () => { const [name, share] = worstTeam(); return `${name} has the highest share of leads with no call: ${Math.round(share * 100)}%.`; } },
 };
 
 function worstTeam() {
@@ -84,11 +84,11 @@ $("sheet").onpointerleave = () => ($("tip").hidden = true);
 
 /* ---------- week by week, and the list ---------- */
 function rest() {
-  const title = run ? `${run.team} slipped for ${run.weeks} weeks` : "Week by week";
+  const title = run ? `${run.team} was below its usual level for ${run.weeks} weeks` : "Week by week";
   $("slipTitle").textContent = title;
   $("slip").textContent = run
-    ? `From ${showDate(run.from).split(",")[0]}, it called ${Math.round(run.share * 100)}% of its leads in time. Normally it manages ${Math.round(run.normal * 100)}%. The page found this by itself, by comparing each team with its own usual week.`
-    : "Each bar is one week: the share of leads called in time. No team fell far below its own usual week.";
+    ? `From ${showDate(run.from).split(",")[0]}, it called ${Math.round(run.share * 100)}% of its leads in time. Its usual level is ${Math.round(run.normal * 100)}%. This is found by comparing each team with its own usual week.`
+    : "Each bar is one week: the share of leads called in time. No team fell well below its usual level.";
   $("weeks").innerHTML = weeks.teams.slice(0, 12).map(({ name, share }) => {
     const known = share.filter((s) => s !== null).sort((a, b) => a - b);
     const usual = known[known.length >> 1] ?? 0;
@@ -107,7 +107,7 @@ function rest() {
     return b;
   }));
   const list = chase(table, report, { team, limit: 8 });
-  $("list").innerHTML = list.map((l) => `<tr><td>${esc(l.id)}</td><td>${esc(l.team)}</td><td>${showDate(l.received)}</td><td><b>${l.daysWaiting} days</b></td></tr>`).join("") || `<tr><td colspan="4">Nobody is waiting here. Everyone has been called.</td></tr>`;
+  $("list").innerHTML = list.map((l) => `<tr><td>${esc(l.id)}</td><td>${esc(l.team)}</td><td>${showDate(l.received)}</td><td><b>${l.daysWaiting} days</b></td></tr>`).join("") || `<tr><td colspan="4">All leads here have been called.</td></tr>`;
   const all = chase(table, report, { team }).length;
   $("save").textContent = all ? `Save all ${num(all)} as a file` : "Nothing to save";
   $("save").disabled = !all;
@@ -129,12 +129,12 @@ worker.onmessage = ({ data }) => {
     ({ table, own } = data);
     team = undefined;
     sheet.load(table.n);
-    timing = `Your device read and checked ${num(table.n)} leads (${data.bytes > 1e5 ? `${(data.bytes / 1e6).toFixed(1)} MB` : `${Math.ceil(data.bytes / 1000)} KB`}) in ${data.readMs + data.checkMs < 10 ? "under 0.01" : ((data.readMs + data.checkMs) / 1000).toFixed(2)} seconds.`;
-    $("speed").textContent = own ? timing : `${timing} All of them are made up.`;
+    timing = `${num(table.n)} leads were read and checked on your device (${data.bytes > 1e5 ? `${(data.bytes / 1e6).toFixed(1)} MB` : `${Math.ceil(data.bytes / 1000)} KB`}) in ${data.readMs + data.checkMs < 10 ? "under 0.01" : ((data.readMs + data.checkMs) / 1000).toFixed(2)} seconds.`;
+    $("speed").textContent = own ? timing : `${timing} This is sample data.`;
     $("back").hidden = !own;
     $("map").hidden = !own;
     if (own) {
-      ask({ header: table.header, columns: table.columns, message: `Reading dates as ${table.dayFirst ? "day/month/year" : "month/day/year"}.${table.dayFirstSure ? "" : " The file does not settle which comes first, so please check."}` });
+      ask({ header: table.header, columns: table.columns, message: `Reading dates as ${table.dayFirst ? "day/month/year" : "month/day/year"}.${table.dayFirstSure ? "" : " The order could not be confirmed from the file, so please check."}` });
       view = "call";
       $("sheet").scrollIntoView({ block: "center", behavior: "smooth" });
     }
@@ -169,7 +169,7 @@ function ask({ message, header, columns }) {
   if (!header) return;
   const fields = { id: "Lead number", team: "Team", received: "Arrived on", entered: "Entered on", called: "First call on", status: "Status", reason: "Reason lost" };
   $("map").innerHTML = Object.entries(fields).map(([f, label]) => `<label>${label}<select name="${f}"><option value="-1">Not in the file</option>${header.map((h, i) => `<option value="${i}"${columns[f] === i ? " selected" : ""}>${esc(h || `Column ${i + 1}`)}</option>`).join("")}</select></label>`).join("")
-    + `<label>Dates are written<select name="order"><option value="">Work it out</option><option value="1">Day first</option><option value="0">Month first</option></select></label><button>Check again</button>`;
+    + `<label>Dates are written<select name="order"><option value="">Detect automatically</option><option value="1">Day first</option><option value="0">Month first</option></select></label><button>Check again</button>`;
 }
 $("map").onsubmit = (e) => {
   e.preventDefault();

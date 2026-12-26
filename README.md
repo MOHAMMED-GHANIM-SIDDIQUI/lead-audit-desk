@@ -1,16 +1,16 @@
-<a href="https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/header-dark.svg"><img src="images/header-light.svg" width="100%" alt="Lead audit desk: who was never called?"></picture></a>
+<a href="https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/header-dark.svg"><img src="images/header-light.svg" width="100%" alt="Lead Audit Desk. Checks 60,000 sales leads for missed follow-ups."></picture></a>
 
-Reads 60,000 sales leads and shows who was never called back. Every dot on the live page is one lead. Pick a rule and the sheet cuts itself.
+A browser tool that checks a sales lead export against follow-up rules and lists the leads that were never called back. The sample file has 60,000 leads, and each dot on the live page is one of them.
 
-**[Open the live page](https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/)** &nbsp; [![Tests](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/lead-audit-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/lead-audit-desk/actions/workflows/tests.yml)
+**[Live demo](https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/)** &nbsp; [![Tests](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/lead-audit-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/lead-audit-desk/actions/workflows/tests.yml)
 
-<a href="https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/demo-dark.webp"><img src="images/demo.webp" width="100%" alt="60,000 dots fly into separate panes: called in time, called late, never called"></picture></a>
+<a href="https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/demo-dark.webp"><img src="images/demo.webp" width="100%" alt="60,000 dots grouped into called in time, called late and never called"></picture></a>
 
-## The three rules
+## Rules checked
 
-1. A lead goes into the system **on the day it arrives**.
-2. Somebody calls **within 48 hours**.
-3. A lost lead has **a reason written down**.
+1. A lead is entered in the system **on the day it arrives**.
+2. The first call is made **within 48 hours**.
+3. A lost lead has **a recorded reason**.
 
 ```text
 $ npm run demo
@@ -26,11 +26,11 @@ First call
 North slipped for 4 weeks from 13 Apr: 43% called in time, against 88% normally.
 ```
 
-Nobody tells it about North. It compares each team with its own usual week and points at the longest slip.
+The drop in the North team is found by comparing each team with its own usual week.
 
-## Try your own list
+## Using your own file
 
-Drop a CSV on [the live page](https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/). Your browser reads it, and nothing is sent anywhere. If it cannot match a column, it asks you.
+Open a CSV on [the live page](https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/). It is processed in your browser and is not uploaded. If a column cannot be matched automatically, the page asks you to select it.
 
 ## How it works
 
@@ -40,12 +40,12 @@ flowchart LR
     B --> C[Match the headings]
     C --> D[Read the dates]
     D --> E[Check three rules]
-    E --> F[Sheet of dots]
-    E --> G[Slip by team and week]
+    E --> F[Dot chart]
+    E --> G[Trend by team and week]
     E --> H[Who to call first]
 ```
 
-The reading runs in a background worker, so the page never freezes. The dots are written straight into the pixels, which keeps 60,000 of them moving at 60 frames a second.
+The file is read in a background worker so the page stays responsive, and the dots are written directly to the canvas pixels to keep the animation smooth.
 
 ```js
 import { readLeads, audit, chase } from "./src/audit.js";
@@ -56,47 +56,47 @@ report.counts.call;                          // [51404, 4218, 3823, 276, 279]
 chase(table, report, { team: "North" });     // longest wait first
 ```
 
-## Details that matter
+## Handling of common data problems
 
-| Case | What many tools do | What this does |
+| Case | Common behaviour | In this tool |
 | --- | --- | --- |
-| 31/02/2026 | Turns it into 3 March | Puts it in "Dates to fix" |
-| A lead from an hour ago with no call | Counts it as missed | Says it still has time |
-| 04/03/2026 | Assumes one country's order | Works it out from the rest of the file, or asks |
-| A name that starts with `=` | Lets Excel run it | Makes it harmless in the saved list |
-| Entered at 00:05 for a lead at 23:50 | "Within 24 hours, fine" | Next day, because the date changed |
+| 31/02/2026 | Converted to 3 March | Listed under "Dates to fix" |
+| A lead from an hour ago with no call | Counted as missed | Shown as still within time |
+| 04/03/2026 | One country's format is assumed | Detected from the rest of the file, or the user is asked |
+| Text that starts with `=` | Can run as a formula in Excel | Escaped in the exported list |
+| Entered at 00:05 for a lead at 23:50 | Counted as the same day | Counted as the next day, because the date changed |
 
-## Run it
+## Running it
 
-You need Node 20 or later. There is nothing to install.
+Requires Node 20 or later. There are no packages to install.
 
 ```bash
 npm test        # 12 tests
 npm run demo    # 60,000 made-up leads
 ```
 
-## Where it came from
+## Related work
 
-I built a lead manager for a factory's sales team. It opens an export of about 60,000 leads in roughly 3 seconds in the browser, and checks the same kind of rules. This is a fresh, smaller version with made-up leads. No customer data is in here.
+I built a lead management tool for Birkan's sales team that opens an export of about 60,000 leads in roughly 3 seconds and checks similar rules. This repository is a smaller, separate version with generated leads. It contains no customer data.
 
-## Limits
+## Limitations
 
-- 48 hours means 48 hours on the clock. Sundays and holidays count.
-- It reads CSV files, not Excel files. Save as CSV first.
-- It trusts the dates people typed. If a call was made and not written down, it shows as never called.
+- The 48-hour limit is counted on the clock, including Sundays and holidays.
+- Only CSV files are supported. Excel files need to be saved as CSV first.
+- Results depend on the dates entered. A call that was made but not recorded appears as never called.
 
-## More from this series
+## Other projects
 
-I am the only engineer on a glass and solar manufacturer's AI and automation work. Their code is private, so I rebuilt the ideas that mattered most as small public projects, with AI coding agents and made-up data.
+I am the only engineer on the Birkan Engineering project, for a glass and solar manufacturer. The company's code is private, so I have rebuilt some of the main ideas as small public projects with sample data. They were developed with AI coding agents.
 
-| Project | What it shows | Live |
+| Project | Description | Demo |
 | --- | --- | --- |
-| [Glass cut planner](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/glass-cut-planner) | Cut an order with less waste | [Open](https://mohammed-ghanim-siddiqui.github.io/glass-cut-planner/) |
-| [Gate ledger](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/gate-ledger) | Attendance on a broken network | [Open](https://mohammed-ghanim-siddiqui.github.io/gate-ledger/) |
-| [WhatsApp sender guard](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard) | Never message anyone twice | [Open](https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/) |
-| [Order intake AI](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/order-intake-ai) | Every value traced to its source | [Open](https://mohammed-ghanim-siddiqui.github.io/order-intake-ai/) |
-| [Solar gap finder](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/solar-gap-finder) | A missing reading is not zero | [Open](https://mohammed-ghanim-siddiqui.github.io/solar-gap-finder/) |
-| [Resume evidence match](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/resume-evidence-match) | Every score shows its proof | [Open](https://mohammed-ghanim-siddiqui.github.io/resume-evidence-match/) |
-| [Safe publish](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/safe-publish) | No half-finished releases | [Open](https://mohammed-ghanim-siddiqui.github.io/safe-publish/) |
+| [Glass Cut Planner](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/glass-cut-planner) | Cutting plans for glass orders | [Open](https://mohammed-ghanim-siddiqui.github.io/glass-cut-planner/) |
+| [Gate Ledger](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/gate-ledger) | Offline attendance tracking | [Open](https://mohammed-ghanim-siddiqui.github.io/gate-ledger/) |
+| [WhatsApp Sender Guard](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard) | Prevents duplicate messages | [Open](https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/) |
+| [Order Intake AI](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/order-intake-ai) | Order extraction with source checking | [Open](https://mohammed-ghanim-siddiqui.github.io/order-intake-ai/) |
+| [Solar Gap Finder](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/solar-gap-finder) | Separates plant faults from missing readings | [Open](https://mohammed-ghanim-siddiqui.github.io/solar-gap-finder/) |
+| [Resume Evidence Match](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/resume-evidence-match) | Resume matching with evidence | [Open](https://mohammed-ghanim-siddiqui.github.io/resume-evidence-match/) |
+| [Safe Publish](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/safe-publish) | Website publishing with rollback | [Open](https://mohammed-ghanim-siddiqui.github.io/safe-publish/) |
 
-[Mohammed Ghanim Siddiqui](https://github.com/MOHAMMED-GHANIM-SIDDIQUI), forward deployed AI engineer. [MIT licence](LICENSE).
+[Mohammed Ghanim Siddiqui](https://github.com/MOHAMMED-GHANIM-SIDDIQUI) | [Portfolio](https://mohammed-ghanim-siddiqui.github.io/) | [MIT licence](LICENSE)

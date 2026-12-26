@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lead audit desk</title>
-<meta name="description" content="60,000 leads as 60,000 dots. Cut the sheet by a rule and see who was never called back.">
-<meta property="og:title" content="Lead audit desk">
-<meta property="og:description" content="60,000 leads as 60,000 dots. Cut the sheet by a rule and see who was never called back.">
+<title>Lead Audit Desk</title>
+<meta name="description" content="Checks 60,000 sample sales leads against follow-up rules and lists the ones that were never called back.">
+<meta property="og:title" content="Lead Audit Desk">
+<meta property="og:description" content="Checks 60,000 sample sales leads against follow-up rules and lists the ones that were never called back.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/">
 <meta property="og:image" content="https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/images/share.png">
@@ -18,18 +18,18 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><b>Lead audit desk</b><a href="https://github.com/MOHAMMED-GHANIM-SIDDIQUI/lead-audit-desk">Code on GitHub</a></header>
+<header class="top"><b>Lead Audit Desk</b><a href="https://github.com/MOHAMMED-GHANIM-SIDDIQUI/lead-audit-desk">Code on GitHub</a></header>
 </div>
 <main>
 <section class="intro">
   <div class="wrap">
-    <h1>60,000 leads. Who was never called?</h1>
-    <p class="lead">Every dot is one lead. Pick a rule and the sheet cuts itself. Point at any dot to read it.</p>
+    <h1>Follow-up audit for 60,000 leads</h1>
+    <p class="lead">Each dot is one sales lead. Select a rule to group the leads by result, or point at a dot to see its details.</p>
     <div class="tools">
       <div class="cuts" id="cuts" role="group" aria-label="Rule"></div>
       <label class="limit" id="limit"><span>Call within <b id="hoursText">48 hours</b></span><input type="range" id="hours" min="6" max="96" step="6" value="48"></label>
     </div>
-    <p class="say" id="say" aria-live="polite">Reading the leads.</p>
+    <p class="say" id="say" aria-live="polite">Loading the leads.</p>
   </div>
   <div class="sheet" id="sheet"><div id="panes"></div><canvas id="dots" role="img" aria-label="Every lead as a dot, grouped by the chosen rule"></canvas><div class="tip" id="tip" hidden></div></div>
   <div class="wrap"><p class="speed" id="speed"></p></div>
@@ -37,14 +37,14 @@
 
 <div class="wrap">
 <section>
-  <h2 id="slipTitle">Week by week</h2>
+  <h2 id="slipTitle">Weekly trend by team</h2>
   <p class="lead" id="slip"></p>
   <div class="weeks" id="weeks"></div>
 </section>
 
 <section>
   <h2>Who to call first</h2>
-  <p class="lead">Nobody has called these people. The longest wait is at the top.</p>
+  <p class="lead">Leads with no recorded call, longest wait first.</p>
   <div class="cuts" id="teams" role="group" aria-label="Team"></div>
   <div class="scroll"><table class="list"><thead><tr><th>Lead</th><th>Team</th><th>Arrived</th><th>Waiting</th></tr></thead><tbody id="list"></tbody></table></div>
   <button id="save">Save the whole list</button>
@@ -53,22 +53,22 @@
 <section class="own">
   <div>
     <h2>Check your own list</h2>
-    <p class="lead">Drop in a CSV from your CRM or a spreadsheet. This page reads it on your device and sends it nowhere.</p>
+    <p class="lead">Open a CSV export from a CRM or spreadsheet. The file is processed in your browser and is not uploaded.</p>
   </div>
   <div class="pane drop" id="drop">
     <p id="dropText">Drop a CSV file here</p>
-    <div class="opts"><label class="btn go">Choose a file<input type="file" id="file" accept=".csv,.txt,.tsv,text/csv"></label><button id="back" hidden>Back to the made-up leads</button></div>
+    <div class="opts"><label class="btn go">Choose a file<input type="file" id="file" accept=".csv,.txt,.tsv,text/csv"></label><button id="back" hidden>Back to the sample leads</button></div>
     <form id="map" hidden></form>
   </div>
 </section>
 
 <section>
-  <h2>What it is careful about</h2>
+  <h2>Data handling</h2>
   <div class="how">
-    <div><h3>Impossible dates</h3><p>31 February is refused. Many tools quietly turn it into 3 March.</p></div>
-    <div><h3>Leads that still have time</h3><p>A lead that came in an hour ago is not late. It gets its own group.</p></div>
-    <div><h3>4 March or 3 April</h3><p>It works out from your file whether the day or the month comes first. If it cannot tell, it asks you to check.</p></div>
-    <div><h3>Formulas in names</h3><p>A name that starts with = can run inside Excel. The saved list makes those harmless.</p></div>
+    <div><h3>Invalid dates</h3><p>Dates such as 31 February are listed for correction. Many tools convert them to 3 March without a warning.</p></div>
+    <div><h3>Leads within the time limit</h3><p>A recent lead that has not been called yet is shown separately and not counted as missed.</p></div>
+    <div><h3>Date formats</h3><p>The day and month order is detected from the file. If it is not clear, the page asks you to confirm it.</p></div>
+    <div><h3>Spreadsheet formulas</h3><p>Text that starts with = can run as a formula in Excel, so it is escaped in the exported list.</p></div>
   </div>
 </section>
 </div>
