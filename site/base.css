@@ -17,6 +17,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}a:hover
 .top{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;justify-content:space-between;padding-block:1.1rem}
 .top a{text-decoration:none}.top a:hover{text-decoration:underline}.top b{font-weight:700}
 h1,h2{font-stretch:75%;font-weight:800;letter-spacing:-.006em;line-height:.9;margin:0;text-wrap:balance}
+p{text-wrap:pretty}h1+p{text-wrap:balance}
 h1{font-size:clamp(3.3rem,8.4vw,7.2rem);max-width:15ch;padding-bottom:.08em}
 h2{font-size:clamp(2.2rem,4.8vw,3.9rem);max-width:24ch}
 h3{font-size:1.15rem;font-weight:700;margin:0 0 .35rem;line-height:1.25}
