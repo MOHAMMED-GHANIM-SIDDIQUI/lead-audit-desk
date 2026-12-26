@@ -13,8 +13,8 @@ const sheet = makeSheet($("sheet"), $("dots"), $("panes"));
 let table, report, weeks, run, view = "all", team, own = false, timing = "", text = "";
 
 const INK = () => (dark.matches
-  ? { good: "#5CC9B2", late: "#C99A63", bad: "#F7B334", wait: "#6FB6D6", fix: "#9FB3B8", quiet: "#48746D" }
-  : { good: "#1E7F6E", late: "#A8703A", bad: "#F2A516", wait: "#3F86A6", fix: "#71858B", quiet: "#8DB5A8" });
+  ? { good: "#8fe0b5", late: "#ff8f5a", bad: "#ffd93b", wait: "#8ea0ff", fix: "#aab2dc", quiet: "#0f6b46" }
+  : { good: "#1c2ba8", late: "#c4501c", bad: "#ffb800", wait: "#3a4fd0", fix: "#6a72a8", quiet: "#7fcfa3" });
 
 const VIEWS = {
   all: { label: "All leads", say: () => `${num(report.counts.call[2])} of them were never called. They are the bright ones. Pick a rule to pull them out.` },
